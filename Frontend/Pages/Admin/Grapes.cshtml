@@ -1,0 +1,55 @@
+@page
+@model GrapesModel
+@{
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<h1>Grapes</h1>
+
+<form method="post">
+    @Html.AntiForgeryToken()
+    <h2>Add grape variant</h2>
+    <div>
+        <label>Name</label>
+        <input asp-for="NewGrape.Name" />
+    </div>
+    <div>
+        <label>Description</label>
+        <input asp-for="NewGrape.Description" />
+    </div>
+    <div>
+        <label>Stocks</label>
+        <input asp-for="NewGrape.AmountOfStocks" type="number" />
+    </div>
+    <button type="submit">Add Grape variant</button>
+</form>
+
+<h2>Grapes</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Stocks</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var grape in Model.Grapes)
+        {
+            <tr>
+                <td>@grape.Id</td>
+                <td>@grape.Name</td>
+                <td>@grape.Description</td>
+                <td>@grape.AmountOfStocks</td>
+                <td>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@grape.Id">
+                        @Html.AntiForgeryToken()
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

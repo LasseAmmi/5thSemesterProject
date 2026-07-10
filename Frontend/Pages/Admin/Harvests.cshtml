@@ -1,0 +1,55 @@
+@page
+@model HarvestsModel
+@{
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<h1>Harvests</h1>
+
+<form method="post">
+    @Html.AntiForgeryToken()
+    <h2>Add harvest</h2>
+    <div>
+        <label>Weight(kg)</label>
+        <input asp-for="NewHarvest.Weight" type="number" step="0.01" />
+    </div>
+    <div>
+        <label>Harvest Date</label>
+        <input asp-for="NewHarvest.HarvestDate" type="date" />
+    </div>
+    <div>
+        <label>Grape Id</label>
+        <input asp-for="NewHarvest.GrapeId" type="number" />
+    </div>
+    <button type="submit">Add Harvest</button>
+</form>
+
+<h2>Harvests</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Weight</th>
+            <th>Date</th>
+            <th>GrapeId</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var harvest in Model.Harvests)
+        {
+            <tr>
+                <td>@harvest.Id</td>
+                <td>@harvest.Weight</td>
+                <td>@harvest.HarvestDate.ToShortDateString()</td>
+                <td>@harvest.GrapeId</td>
+                <td>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@harvest.Id">
+                        @Html.AntiForgeryToken()
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

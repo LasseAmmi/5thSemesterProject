@@ -1,0 +1,67 @@
+@page
+@model JuicesModel
+@{
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<h1>Juices</h1>
+
+<form method="post">
+    @Html.AntiForgeryToken()
+    <h2>Produce juice</h2>
+    <div>
+        <label>Production Date</label>
+        <input asp-for="NewJuice.ProductionDate" type="date" />
+    </div>
+    <div>
+        <label>Volume(L)</label>
+        <input asp-for="NewJuice.Volume" type="number" step="0.01" />
+    </div>
+    <div>
+        <label>Juice Type</label>
+        <select asp-for="NewJuice.JuiceType" asp-items="Model.JuiceTypes"></select>
+    </div>
+    <div>
+        <label>Grape Id</label>
+        <input asp-for="NewJuice.GrapeId" type="number" />
+    </div>
+    <div>
+        <label>Harvest Id</label>
+        <input asp-for="NewJuice.HarvestId" type="number" />
+    </div>
+    <button type="submit">Produce Juice</button>
+</form>
+
+<h2>Juices</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Production Date</th>
+            <th>Volume</th>
+            <th>Type</th>
+            <th>GrapeId</th>
+            <th>HarvestId</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var juice in Model.Juices)
+        {
+            <tr>
+                <td>@juice.Id</td>
+                <td>@juice.ProductionDate.ToShortDateString()</td>
+                <td>@juice.Volume</td>
+                <td>@juice.JuiceType</td>
+                <td>@juice.GrapeId</td>
+                <td>@juice.HarvestId</td>
+                <td>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@juice.Id">
+                        @Html.AntiForgeryToken()
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

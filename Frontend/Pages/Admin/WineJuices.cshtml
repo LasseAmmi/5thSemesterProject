@@ -1,0 +1,55 @@
+@page
+@model WineJuicesModel
+@{
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<h1>WineJuices</h1>
+
+<form method="post">
+    @Html.AntiForgeryToken()
+    <h2>Produce wine juice</h2>
+    <div>
+        <label>Volume(L)</label>
+        <input asp-for="NewWineJuice.Volume" type="number" step="0.01" />
+    </div>
+    <div>
+        <label>Alcohol percentage</label>
+        <input asp-for="NewWineJuice.Percentage" type="number" step="0.01" />
+    </div>
+    <div>
+        <label>Juice number</label>
+        <input asp-for="NewWineJuice.JuiceId" type="number" />
+    </div>
+    <button type="submit">Produce WineJuice</button>
+</form>
+
+<h2>Wine juices</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Volume</th>
+            <th>Alcohol percentage</th>
+            <th>JuiceId</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var wineJuice in Model.WineJuices)
+        {
+            <tr>
+                <td>@wineJuice.Id</td>
+                <td>@wineJuice.Volume</td>
+                <td>@wineJuice.Percentage</td>
+                <td>@wineJuice.JuiceId</td>
+                <td>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@wineJuice.Id">
+                        @Html.AntiForgeryToken()
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
