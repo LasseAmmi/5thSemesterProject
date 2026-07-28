@@ -19,14 +19,73 @@
     </div>
     <div>
         <label>Volume(L)</label>
-        <input asp-for="NewWine.Volume" type="number" step="0.1" />
+        <input asp-for="NewWine.Volume" type="number" />
     </div>
     <div>
-        <label>Wine Juices (juiceId:percentage)</label>
-        <input asp-for="WineJuiceData" />
+        <label>Wine Juices</label>
+        <div id="juice-selections">
+            <div class="juice-selection">
+                <select id="juice-select" name="juiceSelect">
+                    <option value="">-- Select a juice --</option>
+                    @foreach (var juice in Model.AvailableJuices)
+                    {
+                        <option value="@juice.Id">Juice @juice.Id (Volume: @juice.Volume L)</option>
+                    }
+                </select>
+                <input type="number" id="juice-percentage" placeholder="Percentage" min="0" max="100" />
+                <button type="button" onclick="addJuice()">Add Juice</button>
+                <button type="button" onclick="refreshJuiceList()">Refresh</button>
+            </div>
+        </div>
+        <div id="selected-juices"></div>
+        <input type="hidden" asp-for="WineJuiceData" id="wine-juice-data" />
     </div>
     <button type="submit">Produce Wine</button>
 </form>
+
+<script>
+let selectedJuices = {};
+
+function addJuice() {
+    const juiceSelect = document.getElementById('juice-select');
+    const percentageInput = document.getElementById('juice-percentage');
+    const juiceId = juiceSelect.value;
+    const percentage = percentageInput.value;
+
+    if (!juiceId || !percentage) {
+        alert('Please select a juice and enter a percentage');
+        return;
+    }
+
+    selectedJuices[juiceId] = parseInt(percentage);
+    updateJuiceDisplay();
+    juiceSelect.value = '';
+    percentageInput.value = '';
+}
+
+function removeJuice(juiceId) {
+    delete selectedJuices[juiceId];
+    updateJuiceDisplay();
+}
+
+function updateJuiceDisplay() {
+    const container = document.getElementById('selected-juices');
+    container.innerHTML = '';
+
+    for (const [juiceId, percentage] of Object.entries(selectedJuices)) {
+        const div = document.createElement('div');
+        div.style.padding = '5px';
+        div.innerHTML = `Juice ${juiceId}: ${percentage}% <button type="button" onclick="removeJuice('${juiceId}')">Remove</button>`;
+        container.appendChild(div);
+    }
+
+    // Update hidden input with comma-separated format
+    const wineJuiceData = Object.entries(selectedJuices)
+        .map(([juiceId, percentage]) => `${juiceId}:${percentage}`)
+        .join(',');
+    document.getElementById('wine-juice-data').value = wineJuiceData;
+}
+</script>
 
 <h2>Wines</h2>
 <table>

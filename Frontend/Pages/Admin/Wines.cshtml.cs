@@ -16,18 +16,37 @@ public class WinesModel : PageModel
     [BindProperty]
     public string WineJuiceData { get; set; } = string.Empty;
     public List<Wine> Wines { get; set; } = new List<Wine>();
+    public List<Juice> AvailableJuices { get; set; } = new List<Juice>();
 
     public void OnGet()
     {
-        Wines = _httpClient.GetFromJsonAsync<List<Wine>>("api/wine").GetAwaiter().GetResult() ?? new List<Wine>();
+        try
+        {
+            Wines = _httpClient.GetFromJsonAsync<List<Wine>>("api/wine").GetAwaiter().GetResult() ?? new List<Wine>();
+            AvailableJuices = _httpClient.GetFromJsonAsync<List<Juice>>("api/juice").GetAwaiter().GetResult() ?? new List<Juice>();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading wines or juices: {ex.Message}");
+            Wines = new List<Wine>();
+            AvailableJuices = new List<Juice>();
+        }
     }
 
     // Handles GET requests for the wines admin page and loads wine list.
     public IActionResult OnPost()
     {
-        NewWine.WineJuices = ParseWineJuices(WineJuiceData);
-        _httpClient.PostAsJsonAsync("api/wine", NewWine).GetAwaiter().GetResult();
-        return RedirectToPage();
+        try
+        {
+            NewWine.WineJuices = ParseWineJuices(WineJuiceData);
+            _httpClient.PostAsJsonAsync("api/wine", NewWine).GetAwaiter().GetResult();
+            return RedirectToPage();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error creating wine: {ex.Message}");
+            return Page();
+        }
     }
 
     // Handles POST requests to delete a wine by id.
